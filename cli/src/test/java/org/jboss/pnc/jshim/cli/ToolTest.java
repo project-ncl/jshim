@@ -72,6 +72,11 @@ class ToolTest {
     }
 
     @Test
+    void downloadFailsForInvalidChecksum() {
+        assertEquals(FAILED, run("tool", "download", "maven@3.1.0", "--checksum", "sha256:abc"));
+    }
+
+    @Test
     void useFailsForMissingVersion() {
         assertEquals(FAILED, run("tool", "use", "maven@9.9.9"));
     }
