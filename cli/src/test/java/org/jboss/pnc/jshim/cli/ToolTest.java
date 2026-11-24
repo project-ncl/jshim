@@ -77,6 +77,36 @@ class ToolTest {
     }
 
     @Test
+    void downloadSucceedsFromUrl() throws Exception {
+        Path source = dataPath.resolve("source");
+        Path bin = Files.createDirectories(source.resolve("maven-9.9.9").resolve("bin"));
+        Files.writeString(bin.resolve("mvn"), "#!/bin/sh\n");
+
+        Path archive = dataPath.resolve("maven.tar.gz");
+        Process tar = new ProcessBuilder("tar", "czf", archive.toString(), "-C", source.toString(), "maven-9.9.9")
+                .start();
+        assertEquals(0, tar.waitFor());
+
+        assertEquals(OK, run("tool", "download", "maven@9.9.9", "--url", archive.toUri().toString()));
+        assertTrue(
+                Files.isRegularFile(
+                        DefaultConstants.getVersionedToolFolder("maven", "9.9.9").resolve("bin").resolve("mvn")));
+    }
+
+    @Test
+    void downloadFailsForNonArchiveUrl() throws IOException {
+        Path page = Files.writeString(dataPath.resolve("page.html"), "<html>404</html>");
+
+        assertEquals(FAILED, run("tool", "download", "maven@9.9.9", "--url", page.toUri().toString()));
+        assertFalse(Files.exists(DefaultConstants.getVersionedToolFolder("maven", "9.9.9")));
+    }
+
+    @Test
+    void downloadWithUrlWithoutValueFailsWithUsageError() {
+        assertEquals(USAGE, run("tool", "download", "maven@9.9.9", "--url"));
+    }
+
+    @Test
     void useFailsForMissingVersion() {
         assertEquals(FAILED, run("tool", "use", "maven@9.9.9"));
     }

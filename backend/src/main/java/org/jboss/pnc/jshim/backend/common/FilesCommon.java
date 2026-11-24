@@ -23,6 +23,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class FilesCommon {
 
+    /**
+     * Archive types {@link #downloadAndUnarchive} can extract
+     */
+    public static final String SUPPORTED_ARCHIVES = "zip, tar, tar.gz, tar.bz2, tar.xz";
+
     public static LinkedHashMap<String, Path> nameOfFileAndPathFromFolder(Path folder, Predicate<Path> predicate) {
         LinkedHashMap<String, Path> fileToPath = new LinkedHashMap<>();
 
@@ -128,10 +133,6 @@ public class FilesCommon {
      * @throws Checksum.ChecksumMismatchException if the downloaded archive doesn't match the checksum
      */
     public static void downloadAndUnarchive(String downloadUrl, Path target, Checksum checksum) throws IOException {
-        if (!downloadUrl.endsWith(".tar.gz") && !downloadUrl.endsWith(".zip")) {
-            throw new IOException("Not supported archive: " + downloadUrl);
-        }
-
         if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
             throw new IOException("Target folder already exists: " + target);
         }
@@ -142,6 +143,7 @@ public class FilesCommon {
         try {
             tempFile = Files.createTempFile("temp-download-", ".archive").toFile();
             log.info("Downloading: {}", downloadUrl);
+
             try {
                 FileUtils.copyURLToFile(new URL(downloadUrl), tempFile);
             } catch (IOException e) {
@@ -154,24 +156,24 @@ public class FilesCommon {
                 log.info("Checksum OK: {}", checksum);
             }
 
-            log.info("Unzipping to: {}", target);
+            ArchiveType archiveType = ArchiveType.detect(tempFile.toPath(), downloadUrl);
+            log.info("Unarchiving {} to: {}", archiveType, target);
 
-            if (downloadUrl.endsWith(".tar.gz")) {
-
+            if (archiveType == ArchiveType.TAR) {
                 Files.createDirectory(target);
 
                 runProcess(target, "tar", "xf", tempFile.getAbsolutePath(), "-C", ".", "--strip-components=1");
 
             } else {
-
                 Path tempFolder = Files.createTempDirectory("jshim-download-unzip");
                 runProcess(tempFolder, "unzip", tempFile.getAbsolutePath());
 
                 File[] files = tempFolder.toFile().listFiles();
 
-                if (files == null || files.length == 0) {
-                    throw new IOException("Archive is empty: " + downloadUrl);
+                if (files == null || files.length != 1 || !files[0].isDirectory()) {
+                    throw new IOException("Archive must contain a single top-level folder: " + downloadUrl);
                 }
+
                 FileUtils.copyDirectory(files[0], target.toFile());
             }
             success = true;
