@@ -163,18 +163,22 @@ public class FilesCommon {
                 Files.createDirectory(target);
 
                 runProcess(target, "tar", "xf", tempFile.getAbsolutePath(), "-C", ".", "--strip-components=1");
-
             } else {
                 Path tempFolder = Files.createTempDirectory("jshim-download-unzip");
-                runProcess(tempFolder, "unzip", tempFile.getAbsolutePath());
 
-                File[] files = tempFolder.toFile().listFiles();
+                try {
+                    runProcess(tempFolder, "unzip", tempFile.getAbsolutePath());
 
-                if (files == null || files.length != 1 || !files[0].isDirectory()) {
-                    throw new IOException("Archive must contain a single top-level folder: " + downloadUrl);
+                    File[] files = tempFolder.toFile().listFiles();
+
+                    if (files == null || files.length != 1 || !files[0].isDirectory()) {
+                        throw new IOException("Archive must contain a single top-level folder: " + downloadUrl);
+                    }
+
+                    FileUtils.copyDirectory(files[0], target.toFile());
+                } finally {
+                    FileUtils.deleteQuietly(tempFolder.toFile());
                 }
-
-                FileUtils.copyDirectory(files[0], target.toFile());
             }
             success = true;
         } finally {
