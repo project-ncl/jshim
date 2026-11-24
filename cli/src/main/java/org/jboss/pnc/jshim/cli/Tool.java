@@ -136,6 +136,11 @@ public class Tool {
                 description = "Expected checksum of the downloaded archive, e.g. sha256:<hex>. On mismatch, the download fails and nothing is installed")
         String checksum;
 
+        @CommandLine.Option(
+                names = { "--url" },
+                description = "Download from this URL instead of the tool's default download URL. Must end with .tar.gz or .zip")
+        String url;
+
         @Override
         public Integer call() {
 
@@ -144,7 +149,9 @@ public class Tool {
                 Checksum expectedChecksum = checksum == null ? null : Checksum.parse(checksum);
 
                 BasicTool tool = ToolFactory.getTool(nameAndVersionInfo.getName());
-                BasicTool.download(tool, nameAndVersionInfo.getVersion(), expectedChecksum);
+
+                BasicTool.download(tool, nameAndVersionInfo.getVersion(), expectedChecksum, url);
+
                 Hook.runPostDownloadHookScript(tool, nameAndVersionInfo.getVersion());
                 return ExitCode.OK;
             } catch (ToolFactory.ToolNotFoundException e) {

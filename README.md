@@ -66,6 +66,16 @@ The checksum format is `<algorithm>:<hex>`. The algorithm is case-insensitive an
 
 If the checksum doesn't match, the download fails with a non-zero exit code. The downloaded archive is deleted, the tool version isn't extracted, and the post-download hook doesn't run.
 
+## Custom Download URL
+`tool download` can download a tool version from a custom URL instead of the tool's default repository:
+```bash
+$ java -jar cli/target/jshim.jar tool download java@21.0.3 --url https://example.com/jdk-21.0.3.tar.gz
+```
+
+- In this case, the version is just a label used for the folder name (`<tool>-<version>`)
+- The archive type is detected from the file's contents. Supported types: zip, tar, tar.gz, tar.bz2, and tar.xz.
+- The archive must have one top-level folder (e.g. `jdk-21.0.3/`) - its contents are extracted into the tool version folder
+
 ## Home Environment Variable
 Some tools like `java` also needs to define an environment variable (`JAVA_HOME` for `java`) to work optimally.
 

@@ -114,18 +114,19 @@ public interface BasicTool {
     }
 
     /**
-     * Default implementation of download method, based on the {@link #downloadUrl(String)} method
-     * It checks whether the tool version has already been downloaded.
+     * Download and unarchive the tool version from {@link #downloadUrl(String)}, or from customUrl if given.
+     * Does nothing if the version is already downloaded.
      *
      * @param versionToDownload
      * @param checksum expected checksum of the downloaded archive, or null to skip verification
+     * @param customUrl if not null, download from this url instead of {@link #downloadUrl(String)}
      * 
      * @throws IllegalArgumentException if the version can't be downloaded for this tool
      * @throws IOException if the download or unarchiving fails
      * @throws Checksum.ChecksumMismatchException if the downloaded archive doesn't match the checksum
      */
-    static void download(BasicTool tool, String versionToDownload, Checksum checksum) throws IOException {
-
+    static void download(BasicTool tool, String versionToDownload, Checksum checksum, String customUrl)
+            throws IOException {
         Map<String, Path> availableVersions = tool.availableVersions();
 
         if (availableVersions.containsKey(versionToDownload)) {
@@ -138,10 +139,14 @@ public interface BasicTool {
                 log().warn("Checksum not checked, version {} is already present", versionToDownload);
             }
 
+            if (customUrl != null) {
+                log().warn("URL not used, version {} is already present", versionToDownload);
+            }
+
             return;
         }
 
-        String downloadUrl = tool.downloadUrl(versionToDownload);
+        String downloadUrl = customUrl != null ? customUrl : tool.downloadUrl(versionToDownload);
         if (downloadUrl == null) {
             throw new IllegalArgumentException(
                     "Version " + versionToDownload + " of " + tool.name() + " is not available for download");
