@@ -74,7 +74,10 @@ $ java -jar cli/target/jshim.jar tool download java@21.0.3 --url https://example
 
 - In this case, the version is just a label used for the folder name (`<tool>-<version>`)
 - The archive type is detected from the file's contents. Supported types: zip, tar, tar.gz, tar.bz2, and tar.xz.
+- Extraction uses the system `tar` and `unzip`. On Linux, tar.gz, tar.bz2 and tar.xz also need `gzip`, `bzip2` and `xz` installed.
 - The archive must have one top-level folder (e.g. `jdk-21.0.3/`) - its contents are extracted into the tool version folder
+
+Use `--url` together with `--checksum` to make sure the downloaded archive is the expected one.
 
 ## Home Environment Variable
 Some tools like `java` also needs to define an environment variable (`JAVA_HOME` for `java`) to work optimally.

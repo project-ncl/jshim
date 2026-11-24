@@ -3,11 +3,18 @@ package org.jboss.pnc.jshim.backend.common;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,6 +32,44 @@ class FilesCommonTest {
         FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null);
 
         assertTrue(Files.isRegularFile(target.resolve("bin").resolve("tool")));
+    }
+
+    @Test
+    void downloadAndUnarchiveDetectsTypeFromContent() throws Exception {
+        Path tarGz = createToolArchive();
+
+        for (String name : List.of("download", "tool.bin")) {
+            Path archive = Files.copy(tarGz, tmpDir.resolve(name));
+            Path target = tmpDir.resolve("target-" + name);
+
+            FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null);
+
+            assertTrue(Files.isRegularFile(target.resolve("bin").resolve("tool")), name);
+        }
+    }
+
+    @Test
+    void downloadAndUnarchiveZipRemovesTempFolder() throws Exception {
+        Path archive = createZip(tmpDir.resolve("tool-1.0.zip"), "tool-1.0/bin/tool");
+        Path target = tmpDir.resolve("target");
+        Set<Path> unzipFoldersBefore = listUnzipTempFolders();
+
+        FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null);
+
+        assertTrue(Files.isRegularFile(target.resolve("bin").resolve("tool")));
+        assertEquals(unzipFoldersBefore, listUnzipTempFolders());
+    }
+
+    @Test
+    void downloadAndUnarchiveFailsOnZipWithoutSingleTopLevelFolder() throws IOException {
+        Path archive = createZip(tmpDir.resolve("tool.zip"), "README.txt", "tool-1.0/bin/tool");
+        Path target = tmpDir.resolve("target");
+
+        IOException e = assertThrows(
+                IOException.class,
+                () -> FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null));
+        assertTrue(e.getMessage().startsWith("Archive must contain a single top-level folder"));
+        assertFalse(Files.exists(target));
     }
 
     @Test
@@ -129,5 +174,23 @@ class FilesCommonTest {
 
     private static String sha256(Path file) throws IOException, NoSuchAlgorithmException {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+    }
+
+    private static Path createZip(Path archive, String... entries) throws IOException {
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
+            for (String entry : entries) {
+                zip.putNextEntry(new ZipEntry(entry));
+                zip.write("#!/bin/sh\n".getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+            }
+        }
+        return archive;
+    }
+
+    private static Set<Path> listUnzipTempFolders() throws IOException {
+        try (Stream<Path> files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            return files.filter(path -> path.getFileName().toString().startsWith("jshim-download-unzip"))
+                    .collect(Collectors.toSet());
+        }
     }
 }

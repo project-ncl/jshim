@@ -135,12 +135,8 @@ public interface BasicTool {
                     versionToDownload,
                     availableVersions.get(versionToDownload));
 
-            if (checksum != null) {
-                log().warn("Checksum not checked, version {} is already present", versionToDownload);
-            }
-
-            if (customUrl != null) {
-                log().warn("URL not used, version {} is already present", versionToDownload);
+            if (checksum != null || customUrl != null) {
+                log().warn("Checksum/URL not used, version {} is already present", versionToDownload);
             }
 
             return;
