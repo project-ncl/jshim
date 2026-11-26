@@ -58,6 +58,11 @@ class ToolFactoryTest {
     }
 
     @Test
+    void kotlinIsRegistered() throws ToolFactory.ToolNotFoundException {
+        assertInstanceOf(KotlinTool.class, ToolFactory.getTool("kotlin"));
+    }
+
+    @Test
     void unknownToolIsNotFound() {
         assertThrows(ToolFactory.ToolNotFoundException.class, () -> ToolFactory.getTool("unknown"));
     }
