@@ -13,6 +13,7 @@ public class ToolFactory {
             new YarnTool(),
             new SbtTool(),
             new GolangTool(),
+            new MxTool(),
             new JavaTool(),
     };
 

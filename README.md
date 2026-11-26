@@ -107,6 +107,10 @@ Running `use nodejs` again switches back to its own npm. The `npm` tool also shi
 
 `yarn` supports both Yarn 1.x and 2.x and later. Both `yarn` and its alias `yarnpkg` get a shim.
 
+## mx
+mx needs `python3` on the PATH and `JAVA_HOME` set (see [Home Environment Variable](#home-environment-variable)).
+Without `JAVA_HOME`, mx downloads its own JDK into `~/.mx`.
+
 ## Tool Folder Structure
 The tool folder structure where we symlink the shims **to** has the structure:
 ```
@@ -131,5 +135,5 @@ $ java -jar server/target/jshim-server-runner.jar
 You can then open the web-browser on http://localhost:8080 to interact with it
 
 # TODO
-- Add support for mx, kotlin?
+- Add support for kotlin?
 - Add more tests
