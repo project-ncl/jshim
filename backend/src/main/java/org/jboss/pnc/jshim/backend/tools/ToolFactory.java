@@ -15,6 +15,7 @@ public class ToolFactory {
             new GolangTool(),
             new MxTool(),
             new JavaTool(),
+            new AntTool(),
     };
 
     private static final Map<String, BasicTool> TOOLS_MAP = new HashMap<>();
