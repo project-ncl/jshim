@@ -96,12 +96,16 @@ command again since the home symlinked folder will be adjusted automatically. Ho
 the user to run the `source` command again to capture the new home environment variables
 to export.
 
-## Node.js and npm
+## Node.js, npm and Yarn
+npm and Yarn are Node.js scripts, so they need a compatible `node` on the PATH, e.g. from `jshim tool use nodejs@...`.
+
 `nodejs` comes with its own npm. To use a different npm version, `use` the `npm` tool after `nodejs`:
 ```bash
 $ jshim tool use nodejs@26.13.1 npm@12.2.3
 ```
-Running `use nodejs` again switches back to its own npm.
+Running `use nodejs` again switches back to its own npm. The `npm` tool also shims `npx` (if that npm version has it).
+
+`yarn` supports both Yarn 1.x and 2.x and later. Both `yarn` and its alias `yarnpkg` get a shim.
 
 ## Tool Folder Structure
 The tool folder structure where we symlink the shims **to** has the structure:
@@ -127,5 +131,5 @@ $ java -jar server/target/jshim-server-runner.jar
 You can then open the web-browser on http://localhost:8080 to interact with it
 
 # TODO
-- Add support for mx, kotlin, yarn?
+- Add support for mx, kotlin?
 - Add more tests
