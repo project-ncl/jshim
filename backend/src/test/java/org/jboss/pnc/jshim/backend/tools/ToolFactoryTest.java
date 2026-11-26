@@ -53,6 +53,11 @@ class ToolFactoryTest {
     }
 
     @Test
+    void antIsRegistered() throws ToolFactory.ToolNotFoundException {
+        assertInstanceOf(AntTool.class, ToolFactory.getTool("ant"));
+    }
+
+    @Test
     void unknownToolIsNotFound() {
         assertThrows(ToolFactory.ToolNotFoundException.class, () -> ToolFactory.getTool("unknown"));
     }
