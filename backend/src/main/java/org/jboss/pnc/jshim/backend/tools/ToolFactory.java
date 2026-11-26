@@ -16,6 +16,7 @@ public class ToolFactory {
             new MxTool(),
             new JavaTool(),
             new AntTool(),
+            new KotlinTool(),
     };
 
     private static final Map<String, BasicTool> TOOLS_MAP = new HashMap<>();

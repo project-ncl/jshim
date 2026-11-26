@@ -135,5 +135,4 @@ $ java -jar server/target/jshim-server-runner.jar
 You can then open the web-browser on http://localhost:8080 to interact with it
 
 # TODO
-- Add support for kotlin?
 - Add more tests
