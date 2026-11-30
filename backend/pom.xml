@@ -40,6 +40,11 @@
       <artifactId>commons-compress</artifactId>
     </dependency>
     <dependency>
+      <!-- lets commons-compress detect .tar.xz archives -->
+      <groupId>org.tukaani</groupId>
+      <artifactId>xz</artifactId>
+    </dependency>
+    <dependency>
       <!-- logging -->
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
