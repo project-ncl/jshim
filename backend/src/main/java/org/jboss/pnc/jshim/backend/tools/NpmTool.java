@@ -10,9 +10,6 @@ import java.util.TreeMap;
 import org.apache.commons.text.StringSubstitutor;
 import org.jboss.pnc.jshim.backend.common.NpmRegistry;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 public class NpmTool implements BasicTool {
 
     private static final String DOWNLOAD_URL = "https://registry.npmjs.org/npm/-/npm-${version}.tgz";
@@ -49,7 +46,6 @@ public class NpmTool implements BasicTool {
         try {
             return NpmRegistry.getStableVersions("npm");
         } catch (IOException e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }

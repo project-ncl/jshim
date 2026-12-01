@@ -9,9 +9,6 @@ import org.jboss.pnc.jshim.backend.common.MavenMetadata;
 
 import com.github.zafarkhaja.semver.Version;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 public class SbtTool implements BasicTool {
 
     private static final String DOWNLOAD_URL = "https://github.com/sbt/sbt/releases/download/v${version}/sbt-${version}.zip";
@@ -40,7 +37,6 @@ public class SbtTool implements BasicTool {
         try {
             return MavenMetadata.getVersions(VERSIONS_URL);
         } catch (Exception e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }

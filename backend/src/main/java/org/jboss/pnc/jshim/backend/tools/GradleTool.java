@@ -11,9 +11,6 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 public class GradleTool implements BasicTool {
 
     private static final String DOWNLOAD_URL = "https://downloads.gradle.org/distributions/gradle-${version}-bin.zip";
@@ -58,7 +55,6 @@ public class GradleTool implements BasicTool {
                     .map(version -> version.replace("gradle-", "").replace("-bin.zip", ""))
                     .toList();
         } catch (Exception e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }

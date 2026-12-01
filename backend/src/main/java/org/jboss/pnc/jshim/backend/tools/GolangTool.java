@@ -11,9 +11,6 @@ import org.apache.commons.text.StringSubstitutor;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Ref;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 public class GolangTool implements BasicTool {
 
     private static final String DOWNLOAD_URL = "https://go.dev/dl/go${version}.linux-amd64.tar.gz";
@@ -49,7 +46,6 @@ public class GolangTool implements BasicTool {
             Collections.sort(versions);
             return versions;
         } catch (Exception e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }
