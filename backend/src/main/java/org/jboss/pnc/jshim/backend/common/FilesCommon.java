@@ -8,6 +8,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.function.Predicate;
@@ -120,15 +121,17 @@ public class FilesCommon {
 
     /**
      * Download the url, unarchive it and put it in the target folder.
-     * If anything goes wrong, the target folder is removed.
      *
-     * On checksum mismatch, the archive is discarded and the target folder is not created
+     * Extracts into a hidden staging folder next to the target, then renames it to the target,
+     * so the target is never half-written.
+     * If anything fails (e.g. a checksum mismatch), the target isn't created.
      *
      * @param downloadUrl
      * @param target
      * @param checksum expected checksum of the downloaded archive, or null to skip verification
      * 
-     * @throws IOException if the archive type is not supported, or the download or unarchiving fails
+     * @throws IOException if the archive type is not supported, the archive doesn't contain a single top-level
+     *         folder, or the download or unarchiving fails
      * @throws Checksum.ChecksumMismatchException if the downloaded archive doesn't match the checksum
      */
     public static void downloadAndUnarchive(String downloadUrl, Path target, Checksum checksum) throws IOException {
@@ -137,7 +140,8 @@ public class FilesCommon {
         }
 
         File tempFile = null;
-        boolean success = false;
+        // next to the target, so it's on the same filesystem and can be renamed to the target in one step
+        Path staging = Files.createTempDirectory(target.toAbsolutePath().getParent(), "." + target.getFileName() + "-");
 
         try {
             tempFile = Files.createTempFile("temp-download-", ".archive").toFile();
@@ -159,34 +163,41 @@ public class FilesCommon {
             log.info("Unarchiving {} to: {}", archiveType, target);
 
             if (archiveType == ArchiveType.TAR) {
-                Files.createDirectory(target);
-
-                runProcess(target, "tar", "xf", tempFile.getAbsolutePath(), "-C", ".", "--strip-components=1");
+                runProcess(staging, "tar", "xf", tempFile.getAbsolutePath());
             } else {
-                Path tempFolder = Files.createTempDirectory("jshim-download-unzip");
-
-                try {
-                    runProcess(tempFolder, "unzip", tempFile.getAbsolutePath());
-
-                    File[] files = tempFolder.toFile().listFiles();
-
-                    if (files == null || files.length != 1 || !files[0].isDirectory()) {
-                        throw new IOException("Archive must contain a single top-level folder: " + downloadUrl);
-                    }
-
-                    FileUtils.copyDirectory(files[0], target.toFile());
-                } finally {
-                    FileUtils.deleteQuietly(tempFolder.toFile());
-                }
+                runProcess(staging, "unzip", tempFile.getAbsolutePath());
             }
-            success = true;
+
+            // the archive's single top-level folder becomes the target
+            File[] files = staging.toFile().listFiles();
+
+            if (files == null || files.length != 1
+                    || !Files.isDirectory(files[0].toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Archive must contain a single top-level folder: " + downloadUrl);
+            }
+
+            moveAtomically(files[0].toPath(), target);
         } finally {
             if (tempFile != null) {
                 tempFile.delete();
             }
-            if (!success) {
-                FileUtils.deleteQuietly(target.toFile());
+
+            FileUtils.deleteQuietly(staging.toFile());
+        }
+    }
+
+    /**
+     * Rename the extracted folder to the target in one step.
+     * Fails if another process installed the same target in the meantime.
+     */
+    private static void moveAtomically(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            if (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException(target + " was installed by another process during this download", e);
             }
+            throw e;
         }
     }
 
