@@ -10,12 +10,11 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,6 +22,11 @@ class FilesCommonTest {
 
     @TempDir
     Path tmpDir;
+
+    @AfterEach
+    void noStagingFoldersLeft() throws IOException {
+        assertEquals(List.of(), stagingFolders());
+    }
 
     @Test
     void downloadAndUnarchiveTarGz() throws Exception {
@@ -49,15 +53,13 @@ class FilesCommonTest {
     }
 
     @Test
-    void downloadAndUnarchiveZipRemovesTempFolder() throws Exception {
+    void downloadAndUnarchiveZip() throws Exception {
         Path archive = createZip(tmpDir.resolve("tool-1.0.zip"), "tool-1.0/bin/tool");
         Path target = tmpDir.resolve("target");
-        Set<Path> unzipFoldersBefore = listUnzipTempFolders();
 
         FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null);
 
         assertTrue(Files.isRegularFile(target.resolve("bin").resolve("tool")));
-        assertEquals(unzipFoldersBefore, listUnzipTempFolders());
     }
 
     @Test
@@ -152,6 +154,44 @@ class FilesCommonTest {
         assertFalse(Files.exists(target));
     }
 
+    @Test
+    void downloadAndUnarchiveFailsOnFlatTarGz() throws Exception {
+        Path archive = createTarGz("flat", "bin/tool", "README.txt");
+        Path target = tmpDir.resolve("target");
+
+        IOException e = assertThrows(
+                IOException.class,
+                () -> FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null));
+        assertTrue(e.getMessage().startsWith("Archive must contain a single top-level folder"));
+        assertFalse(Files.exists(target));
+    }
+
+    @Test
+    void downloadAndUnarchiveFailsOnTarGzWithTwoTopLevelFolders() throws Exception {
+        Path archive = createTarGz("two-folders", "a/bin/tool", "b/bin/tool");
+        Path target = tmpDir.resolve("target");
+
+        IOException e = assertThrows(
+                IOException.class,
+                () -> FilesCommon.downloadAndUnarchive(archive.toUri().toString(), target, null));
+        assertTrue(e.getMessage().startsWith("Archive must contain a single top-level folder"));
+        assertFalse(Files.exists(target));
+    }
+
+    private Path createTarGz(String name, String... files) throws IOException, InterruptedException {
+        Path source = tmpDir.resolve("source-" + name);
+        for (String file : files) {
+            Path path = source.resolve(file);
+            Files.createDirectories(path.getParent());
+            Files.writeString(path, "#!/bin/sh\n");
+        }
+
+        Path archive = tmpDir.resolve(name + ".tar.gz");
+        Process tar = new ProcessBuilder("tar", "czf", archive.toString(), "-C", source.toString(), ".").start();
+        assertEquals(0, tar.waitFor());
+        return archive;
+    }
+
     private Path createToolArchive() throws IOException, InterruptedException {
         Path sourceFolder = tmpDir.resolve("source");
         Path bin = sourceFolder.resolve("tool-1.0").resolve("bin");
@@ -172,6 +212,15 @@ class FilesCommonTest {
         return archive;
     }
 
+    /**
+     * Hidden staging folders left next to the target
+     */
+    private List<Path> stagingFolders() throws IOException {
+        try (Stream<Path> files = Files.list(tmpDir)) {
+            return files.filter(path -> path.getFileName().toString().startsWith(".target-")).toList();
+        }
+    }
+
     private static String sha256(Path file) throws IOException, NoSuchAlgorithmException {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
     }
@@ -185,12 +234,5 @@ class FilesCommonTest {
             }
         }
         return archive;
-    }
-
-    private static Set<Path> listUnzipTempFolders() throws IOException {
-        try (Stream<Path> files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
-            return files.filter(path -> path.getFileName().toString().startsWith("jshim-download-unzip"))
-                    .collect(Collectors.toSet());
-        }
     }
 }
