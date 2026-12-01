@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -145,7 +144,7 @@ public class FilesCommon {
             log.info("Downloading: {}", downloadUrl);
 
             try {
-                FileUtils.copyURLToFile(new URL(downloadUrl), tempFile);
+                HttpCommon.download(downloadUrl, tempFile.toPath());
             } catch (IOException e) {
                 throw new IOException("Failed to download " + downloadUrl + ": " + e, e);
             }

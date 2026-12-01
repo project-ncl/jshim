@@ -1,7 +1,6 @@
 package org.jboss.pnc.jshim.backend.tools;
 
 import java.io.File;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -10,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.commons.io.FileUtils;
 import org.jboss.pnc.jshim.backend.common.FilesCommon;
+import org.jboss.pnc.jshim.backend.common.HttpCommon;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -64,8 +63,7 @@ public class JavaTool implements BasicTool {
         File tempFile = null;
         try {
             tempFile = Files.createTempFile("java-download-", ".archive").toFile();
-            URL downloadUrlUrl = new URL(JAVA_AVAILABLE_VERSIONS_URL);
-            FileUtils.copyURLToFile(downloadUrlUrl, tempFile);
+            HttpCommon.download(JAVA_AVAILABLE_VERSIONS_URL, tempFile.toPath());
             List<String[]> contents = FilesCommon.tsvr(tempFile);
 
             LinkedHashMap<String, String> toReturn = new LinkedHashMap<>();
