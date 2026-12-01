@@ -1,7 +1,6 @@
 package org.jboss.pnc.jshim.backend.common;
 
 import java.io.File;
-import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +11,6 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
 
-import org.apache.commons.io.FileUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -28,8 +26,7 @@ public class MavenMetadata {
     public static List<String> getVersions(String url) throws Exception {
 
         File tempFile = Files.createTempFile("maven-version-", ".xml").toFile();
-        URL downloadUrlUrl = new URL(url);
-        FileUtils.copyURLToFile(downloadUrlUrl, tempFile);
+        HttpCommon.download(url, tempFile.toPath());
 
         return getVersions(tempFile);
     }
