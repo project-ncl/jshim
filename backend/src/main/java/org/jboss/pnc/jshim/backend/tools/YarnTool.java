@@ -13,13 +13,10 @@ import org.jboss.pnc.jshim.backend.common.NpmRegistry;
 
 import com.github.zafarkhaja.semver.Version;
 
-import lombok.extern.slf4j.Slf4j;
-
 /**
  * Classic Yarn (1.x) is the yarn package
  * Newer Yarn (2.x and later) is the @yarnpkg/cli-dist package
  */
-@Slf4j
 public class YarnTool implements BasicTool {
 
     private static final String CLASSIC_PACKAGE = "yarn";
@@ -66,7 +63,6 @@ public class YarnTool implements BasicTool {
                     NpmRegistry.getStableVersions(CLASSIC_PACKAGE),
                     NpmRegistry.getStableVersions(MODERN_PACKAGE));
         } catch (IOException e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }

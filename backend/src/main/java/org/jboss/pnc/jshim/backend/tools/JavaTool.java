@@ -12,9 +12,6 @@ import java.util.Optional;
 import org.jboss.pnc.jshim.backend.common.FilesCommon;
 import org.jboss.pnc.jshim.backend.common.HttpCommon;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 public class JavaTool implements BasicTool {
 
     private static final String JAVA_AVAILABLE_VERSIONS_URL = "https://raw.githubusercontent.com/halcyon/asdf-java/refs/heads/master/data/jdk-linux-x86_64-ga.tsv";
@@ -82,7 +79,6 @@ public class JavaTool implements BasicTool {
             return toReturn;
 
         } catch (Exception e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         } finally {
             if (tempFile != null) {

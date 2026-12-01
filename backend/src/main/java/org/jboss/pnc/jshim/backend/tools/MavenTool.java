@@ -10,12 +10,9 @@ import org.jboss.pnc.jshim.backend.common.MavenMetadata;
 
 import com.github.zafarkhaja.semver.Version;
 
-import lombok.extern.slf4j.Slf4j;
-
 /**
  * Maven tool. Assumes that folder is of format 'apache-maven-{version}'
  */
-@Slf4j
 public class MavenTool implements BasicTool {
 
     private static final String DOWNLOAD_URL = "https://archive.apache.org/dist/maven/maven-${major}/${version}/binaries/apache-maven-${version}-bin.zip";
@@ -50,7 +47,6 @@ public class MavenTool implements BasicTool {
         try {
             return MavenMetadata.getVersions(VERSIONS_URL);
         } catch (Exception e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }

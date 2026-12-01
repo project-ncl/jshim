@@ -13,9 +13,6 @@ import org.jsoup.select.Elements;
 
 import com.github.zafarkhaja.semver.Version;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 public class NodeTool implements BasicTool {
 
     private static final String DOWNLOAD_URL = "https://nodejs.org/dist/v${version}/node-v${version}-linux-x64.tar.gz";
@@ -55,7 +52,6 @@ public class NodeTool implements BasicTool {
                     .map(version -> version.replace("v", "").replace("/", ""))
                     .toList();
         } catch (Exception e) {
-            log.error("Error", e);
             throw new RuntimeException(e);
         }
     }
