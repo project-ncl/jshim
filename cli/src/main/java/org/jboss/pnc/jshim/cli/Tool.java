@@ -195,9 +195,18 @@ public class Tool {
                         continue;
                     }
 
+                    Map<String, Path> shimAndSymlink = BasicTool.shimAndSymlink(tool, nameAndVersionInfo.getVersion());
+                    if (shimAndSymlink.isEmpty()) {
+                        log.error(
+                                "No executables found in {}",
+                                availableVersions.get(nameAndVersionInfo.getVersion()));
+                        failed = true;
+                        continue;
+                    }
+
                     Path shimFolder = DefaultConstants.getShimFolder();
                     FilesCommon.createFolderAndParent(shimFolder);
-                    Map<String, Path> shimAndSymlink = BasicTool.shimAndSymlink(tool, nameAndVersionInfo.getVersion());
+
                     for (Map.Entry<String, Path> entry : shimAndSymlink.entrySet()) {
 
                         // delete existing symlink if present
