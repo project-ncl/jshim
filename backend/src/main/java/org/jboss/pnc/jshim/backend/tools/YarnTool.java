@@ -1,11 +1,9 @@
 package org.jboss.pnc.jshim.backend.tools;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -58,17 +56,7 @@ public class YarnTool implements BasicTool {
      */
     @Override
     public Map<String, Path> shims(Path home) {
-        Map<String, Path> shims = new LinkedHashMap<>();
-        Path binaryFolder = home.resolve(binaryFolderName());
-
-        COMMANDS.forEach((command, script) -> {
-            Path target = binaryFolder.resolve(script).toAbsolutePath();
-            if (Files.isRegularFile(target) && Files.isExecutable(target)) {
-                shims.put(command, target);
-            }
-        });
-
-        return shims;
+        return BasicTool.executables(home.resolve(binaryFolderName()), COMMANDS);
     }
 
     @Override

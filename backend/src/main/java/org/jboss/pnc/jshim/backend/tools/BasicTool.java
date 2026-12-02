@@ -1,8 +1,10 @@
 package org.jboss.pnc.jshim.backend.tools;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -120,6 +122,27 @@ public interface BasicTool {
      */
     static Map<String, Path> shimAndSymlink(BasicTool tool, String version) {
         return tool.shims(BasicTool.homeFolder(tool, version));
+    }
+
+    /**
+     * Shims for the commands, linked to their scripts in the folder. Non-executable scripts are skipped.
+     *
+     * @param folder folder with the scripts
+     * @param commands command name to script file name
+     *
+     * @return map of shims and the paths they should point to
+     */
+    static Map<String, Path> executables(Path folder, Map<String, String> commands) {
+        Map<String, Path> shims = new LinkedHashMap<>();
+
+        commands.forEach((command, script) -> {
+            Path target = folder.resolve(script).toAbsolutePath();
+            if (Files.isRegularFile(target) && Files.isExecutable(target)) {
+                shims.put(command, target);
+            }
+        });
+
+        return shims;
     }
 
     /**
