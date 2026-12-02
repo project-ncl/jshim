@@ -123,6 +123,13 @@ class ToolTest {
     }
 
     @Test
+    void useFailsWithoutExecutables() throws IOException {
+        Files.createDirectories(DefaultConstants.getVersionedToolFolder("maven", "3.2.0"));
+
+        assertEquals(FAILED, run("tool", "use", "maven@3.2.0"));
+    }
+
+    @Test
     void useFailsForUnsupportedTool() {
         assertEquals(FAILED, run("tool", "use", "unknown@1.0"));
     }
