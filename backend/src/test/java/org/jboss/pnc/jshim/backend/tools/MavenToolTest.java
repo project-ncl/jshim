@@ -1,4 +1,4 @@
-package org.jboss.pnc.jshim.tools;
+package org.jboss.pnc.jshim.backend.tools;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -7,8 +7,6 @@ import java.nio.file.Paths;
 import java.util.Map;
 
 import org.jboss.pnc.jshim.backend.constants.DefaultConstants;
-import org.jboss.pnc.jshim.backend.tools.BasicTool;
-import org.jboss.pnc.jshim.backend.tools.MavenTool;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
