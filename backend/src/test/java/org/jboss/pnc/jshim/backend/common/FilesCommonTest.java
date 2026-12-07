@@ -18,6 +18,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import io.smallrye.common.process.ProcessBuilder;
+
 class FilesCommonTest {
 
     @TempDir
@@ -178,7 +180,7 @@ class FilesCommonTest {
         assertFalse(Files.exists(target));
     }
 
-    private Path createTarGz(String name, String... files) throws IOException, InterruptedException {
+    private Path createTarGz(String name, String... files) throws IOException {
         Path source = tmpDir.resolve("source-" + name);
         for (String file : files) {
             Path path = source.resolve(file);
@@ -187,27 +189,18 @@ class FilesCommonTest {
         }
 
         Path archive = tmpDir.resolve(name + ".tar.gz");
-        Process tar = new ProcessBuilder("tar", "czf", archive.toString(), "-C", source.toString(), ".").start();
-        assertEquals(0, tar.waitFor());
+        ProcessBuilder.exec("tar", "czf", archive.toString(), "-C", source.toString(), ".");
         return archive;
     }
 
-    private Path createToolArchive() throws IOException, InterruptedException {
+    private Path createToolArchive() throws IOException {
         Path sourceFolder = tmpDir.resolve("source");
         Path bin = sourceFolder.resolve("tool-1.0").resolve("bin");
         Files.createDirectories(bin);
         Files.writeString(bin.resolve("tool"), "#!/bin/sh\n");
 
         Path archive = tmpDir.resolve("tool-1.0.tar.gz");
-        Process tar = new ProcessBuilder(
-                "tar",
-                "czf",
-                archive.toString(),
-                "-C",
-                sourceFolder.toString(),
-                "tool-1.0")
-                .start();
-        assertEquals(0, tar.waitFor());
+        ProcessBuilder.exec("tar", "czf", archive.toString(), "-C", sourceFolder.toString(), "tool-1.0");
 
         return archive;
     }
