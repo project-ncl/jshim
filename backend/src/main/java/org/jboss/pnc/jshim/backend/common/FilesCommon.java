@@ -15,6 +15,8 @@ import java.util.function.Predicate;
 
 import org.apache.commons.io.FileUtils;
 
+import io.smallrye.common.process.AbstractExecutionException;
+import io.smallrye.common.process.ProcessBuilder;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -204,23 +206,11 @@ public class FilesCommon {
     /**
      * Run an external command in the working directory and wait for it to finish.
      */
-    private static void runProcess(Path workingDirectory, String... command) throws IOException {
-        Process process = new ProcessBuilder(command).directory(workingDirectory.toFile())
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .redirectError(ProcessBuilder.Redirect.INHERIT)
-                .start();
-
-        int exitCode;
+    private static void runProcess(Path workingDirectory, String command, String... args) throws IOException {
         try {
-            exitCode = process.waitFor();
-        } catch (InterruptedException e) {
-            process.destroy();
-            Thread.currentThread().interrupt();
-            throw new IOException("Interrupted while running " + command[0], e);
-        }
-
-        if (exitCode != 0) {
-            throw new IOException(command[0] + " failed with exit code " + exitCode);
+            ProcessBuilder.newBuilder(command, args).directory(workingDirectory).run();
+        } catch (AbstractExecutionException e) {
+            throw new IOException(command + " failed: " + e.getMessage(), e);
         }
     }
 

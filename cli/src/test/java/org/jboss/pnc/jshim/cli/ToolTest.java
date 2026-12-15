@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import io.smallrye.common.process.ProcessBuilder;
 import picocli.CommandLine;
 
 class ToolTest {
@@ -83,9 +84,7 @@ class ToolTest {
         Files.writeString(bin.resolve("mvn"), "#!/bin/sh\n");
 
         Path archive = dataPath.resolve("maven.tar.gz");
-        Process tar = new ProcessBuilder("tar", "czf", archive.toString(), "-C", source.toString(), "maven-9.9.9")
-                .start();
-        assertEquals(0, tar.waitFor());
+        ProcessBuilder.exec("tar", "czf", archive.toString(), "-C", source.toString(), "maven-9.9.9");
 
         assertEquals(OK, run("tool", "download", "maven@9.9.9", "--url", archive.toUri().toString()));
         assertTrue(

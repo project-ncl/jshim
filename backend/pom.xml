@@ -77,6 +77,11 @@
       <groupId>org.eclipse.jgit</groupId>
       <artifactId>org.eclipse.jgit</artifactId>
     </dependency>
+    <dependency>
+      <!-- to run external commands -->
+      <groupId>io.smallrye.common</groupId>
+      <artifactId>smallrye-common-process</artifactId>
+    </dependency>
 
   </dependencies>
   <build>
